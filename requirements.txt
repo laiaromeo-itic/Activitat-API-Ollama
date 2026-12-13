@@ -1,2 +1,0 @@
-requests
-ollama>=0.5.1
