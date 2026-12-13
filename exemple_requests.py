@@ -1,0 +1,31 @@
+"""Prova senzilla amb l'API d'Ollama usant la llibreria requests.
+
+Enviem un prompt a /api/generate i mostrem la resposta completa.
+Requisits: Ollama en marxa (localhost:11434) i el model descarregat:
+    ollama pull llama3.2
+"""
+import requests
+
+URL = "http://localhost:11434/api/generate"
+MODEL = "llama3.2"  # ja descarregat; admet xat i eines (agent)
+
+# Cos de la petició (el "fitxer JSON" que enviem)
+data = {
+    "model": MODEL,
+    "prompt": "Explica en una frase què és un embedding.",
+    "stream": False,  # False = rebem tota la resposta d'una vegada
+}
+
+try:
+    response = requests.post(URL, json=data, timeout=120)
+except requests.exceptions.ConnectionError:
+    print("No puc connectar amb Ollama. Està en marxa? (ollama serve)")
+    raise SystemExit(1)
+
+if response.status_code == 200:
+    resultat = response.json()  # JSON -> diccionari de Python
+    print("Resposta:", resultat["response"])
+elif response.status_code == 404:
+    print(f"El model {MODEL} no està descarregat. Executa: ollama pull {MODEL}")
+else:
+    print("Error:", response.status_code, response.text)
